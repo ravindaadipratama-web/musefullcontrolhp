@@ -83,6 +83,11 @@ object Ads {
             layoutParams = LinearLayout.LayoutParams(dp(320), dp(50)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
             }
+            // Banner 320x50 diskalakan 80% agar slot bawah ramping (40dp).
+            pivotX = 0f
+            pivotY = 0f
+            scaleX = 0.8f
+            scaleY = 0.8f
             setBackgroundColor(Color.TRANSPARENT)
             isHorizontalScrollBarEnabled = false
             isVerticalScrollBarEnabled = false
@@ -131,26 +136,22 @@ object Ads {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(Color.parseColor("#26262E"))
-            setPadding(dp(12), dp(10), dp(12), dp(10))
+            setPadding(dp(4), dp(2), dp(4), dp(2))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(16) }
-            addView(TextView(ctx).apply {
-                text = AdsConfig.LABEL
-                textSize = 10f
-                setTextColor(Color.parseColor("#9A9AA5"))
-                gravity = Gravity.CENTER
-            })
+                dp(44)
+            )
             // Placeholder selalu ada di belakang WebView: slot iklan tetap
             // ketahuan walau banner gagal dimuat / belum ada isian iklan.
+            // Slot ramping 256x40dp; banner 320x50 diskalakan 80% di dalamnya.
             addView(FrameLayout(ctx).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(320), dp(50)).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(256), dp(40)).apply {
                     gravity = Gravity.CENTER_HORIZONTAL
                 }
+                clipChildren = true
                 addView(TextView(ctx).apply {
                     text = if (web != null) "Iklan — memuat banner…" else "Iklan — banner tidak bisa dimuat di perangkat ini"
-                    textSize = 11f
+                    textSize = 10f
                     setTextColor(Color.parseColor("#9A9AA5"))
                     gravity = Gravity.CENTER
                     layoutParams = FrameLayout.LayoutParams(
@@ -159,13 +160,18 @@ object Ads {
                     )
                 })
                 if (web != null) addView(web)
-            })
-            addView(TextView(ctx).apply {
-                text = "Iklan Adsterra untuk semua pengguna. Jangan klik iklan " +
-                    "sendiri berulang-ulang."
-                textSize = 11f
-                setTextColor(Color.parseColor("#9A9AA5"))
-                gravity = Gravity.CENTER
+                addView(TextView(ctx).apply {
+                    text = AdsConfig.LABEL
+                    textSize = 8f
+                    setTextColor(Color.parseColor("#C9C9D1"))
+                    setBackgroundColor(Color.parseColor("#66000000"))
+                    setPadding(dp(3), 0, dp(3), 0)
+                    layoutParams = FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        Gravity.TOP or Gravity.START
+                    )
+                })
             })
         }
     }
