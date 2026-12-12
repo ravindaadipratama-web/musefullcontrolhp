@@ -82,8 +82,9 @@ penghasilan pemilik aplikasi.
 - Boot completed + alarm tepat: jadwal tugas.
 - Install packages: menawarkan install APK update yang sudah terverifikasi.
 - Shizuku API: shell opt-in + screenshot Android 10.
-- Internet: hanya ke endpoint model pilihanmu, URL unduhan yang kamu minta,
-  dan GitHub API bila kamu mengisi repo update.
+- Internet: ke endpoint model pilihanmu, URL unduhan yang kamu minta,
+  GitHub API bila kamu mengisi repo update, dan jaringan iklan Adsterra
+  untuk banner di layar utama (lihat bagian Iklan).
 
 ## Pengaman (selalu aktif)
 
@@ -104,22 +105,32 @@ penghasilan pemilik aplikasi.
 
 ## Iklan
 
-Aplikasi ini menampilkan **iklan banner di layar utama aplikasi saja**,
-berlabel "Iklan". Tidak ada overlay di atas aplikasi lain, tidak ada
-popunder/interstitial, dan banner disembunyikan saat agent bekerja.
-Tidak ada data layar, isi tugas, atau log agent yang dikirim ke jaringan iklan.
+Aplikasi ini menampilkan **iklan Adsterra untuk semua pengguna** — tidak
+ada tingkatan berbayar dan tidak ada yang bebas iklan. Bentuknya hanya:
+
+- **Banner 320x50 di layar utama aplikasi saja**, berlabel "Iklan",
+  dimuat di WebView terisolasi (JavaScript hanya untuk slot itu, tanpa
+  akses file, tanpa bridge ke aplikasi). Banner disembunyikan saat agent
+  bekerja. Klik iklan membuka browser eksternal.
+- **Tombol "Dukung pengembang (iklan)"** di bawah banner, yang membuka
+  Smartlink Adsterra di browser eksternal. Tombol ini iklan, bukan
+  navigasi aplikasi.
+
+Tidak ada overlay di atas aplikasi lain dan tidak ada
+popunder/interstitial. Tidak ada data layar, isi tugas, atau log agent
+yang dikirim ke jaringan iklan.
+
+Soal kategori iklan, jujur saja: **iklan dewasa dimatikan** di dashboard
+Adsterra pemilik, tetapi dashboard **tidak menyediakan filter kategori
+lain**, jadi kategori iklan lain bisa saja tampil. **Jangan klik iklan
+sendiri** berulang-ulang — itu melanggar aturan jaringan iklan dan bisa
+membuat akun pemilik ditutup.
 
 Konfigurasi iklan ada di satu tempat: `AdsConfig` di
 `app/src/main/java/id/ravinda/musefullcontrolhp/Ads.kt`
-(`ENABLED` untuk mematikan total, `AD_UNIT_ID` untuk ID iklan pemilik).
-Versi ini **tanpa SDK iklan** — slotnya placeholder agar aplikasi tetap
-ringan, termasuk di HP lama. Untuk iklan sungguhan, pasang SDK/WebView jaringan
-pilihanmu (mis. banner Adsterra) menggantikan placeholder di
-`Ads.bannerView()` dan isi `AD_UNIT_ID` dengan ID milikmu sendiri.
-Filter kategori judi/dating/sweepstakes sejak awal dan jangan samarkan
-iklan jadi tombol navigasi. Trade-off SDK iklan: ukuran APK naik beberapa
-MB, ada proses latar dan pengumpulan data oleh SDK itu sendiri yang harus
-kamu nyatakan ke pengguna.
+(`BANNER_KEY`, `BANNER_SCRIPT_URL`, `SMARTLINK_URL`, dan `ENABLED`
+untuk mematikan total). Tanpa SDK iklan, jadi aplikasi tetap ringan
+termasuk di HP lama.
 
 ## Install
 

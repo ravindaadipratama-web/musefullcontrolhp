@@ -107,7 +107,8 @@ class MainActivity : Activity() {
             text = "Agent mandiri di HP ini: ketik perintah, model AI pilihanmu yang " +
                 "memutuskan langkahnya, aplikasi ini yang mengeksekusi di HP. " +
                 "Data layar hanya dikirim ke endpoint model yang kamu isi sendiri di bawah. " +
-                "Aplikasi ini menampilkan iklan banner di layar utama ini saja."
+                "Aplikasi ini menampilkan iklan Adsterra di layar utama ini saja " +
+                "(banner berlabel Iklan + tombol pendukung berlabel iklan)."
         })
 
         root.addView(title("Perintah"))
@@ -569,6 +570,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        Ads.destroy(adBanner)
         speech?.destroy()
         super.onDestroy()
     }
