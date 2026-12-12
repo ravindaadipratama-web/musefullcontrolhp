@@ -7,8 +7,15 @@ dan aplikasi ini mengeksekusinya di HP lewat AccessibilityService + Shizuku.
 Tidak ada relay, tidak ada VPS, tidak ada server perantara. Otaknya di HP,
 tangannya di HP. Data layar hanya dikirim ke endpoint model yang kamu isi sendiri.
 
-Dibangun dari nol untuk HP nganggur **Samsung Galaxy J6+ (Android 10)**.
-Jangan pasang di HP utama yang ada m-banking/e-wallet-nya.
+Berjalan di **HP Android umum, Android 8.0 ke atas** (minSdk 26) — bukan
+khusus satu merek atau model. Pemiliknya mengembangkan dan menargetkan uji
+pertamanya di **Samsung Galaxy J6+ (Android 10)** sebagai perangkat uji,
+jadi HP lain yang lebih baru justru lebih enak: di Android 11+ screenshot
+bisa lewat aksesibilitas, dan Shizuku bisa distart tanpa PC lewat wireless
+debugging.
+
+**Anjuran keamanan:** pasang di HP cadangan/nganggur, jangan di HP utama
+yang ada m-banking/e-wallet-nya.
 
 ## Cara kerja
 
@@ -108,7 +115,7 @@ Konfigurasi iklan ada di satu tempat: `AdsConfig` di
 `app/src/main/java/id/ravinda/musefullcontrolhp/Ads.kt`
 (`ENABLED` untuk mematikan total, `AD_UNIT_ID` untuk ID iklan pemilik).
 Versi ini **tanpa SDK iklan** — slotnya placeholder agar aplikasi tetap
-ringan di Galaxy J6+. Untuk iklan sungguhan, pasang SDK/WebView jaringan
+ringan, termasuk di HP lama. Untuk iklan sungguhan, pasang SDK/WebView jaringan
 pilihanmu (mis. banner Adsterra) menggantikan placeholder di
 `Ads.bannerView()` dan isi `AD_UNIT_ID` dengan ID milikmu sendiri.
 Filter kategori judi/dating/sweepstakes sejak awal dan jangan samarkan
@@ -116,18 +123,23 @@ iklan jadi tombol navigasi. Trade-off SDK iklan: ukuran APK naik beberapa
 MB, ada proses latar dan pengumpulan data oleh SDK itu sendiri yang harus
 kamu nyatakan ke pengguna.
 
-## Install di Galaxy J6+
+## Install
 
-1. **Reset pabrik** HP nganggur itu. Login akun Google cadangan saja —
-   jangan ada m-banking, e-wallet, atau email utama.
+Untuk HP Android 8.0+ pada umumnya:
+
+1. Siapkan **HP cadangan/nganggur**. Bila perlu, reset pabrik dulu. Login
+   akun Google cadangan saja — jangan ada m-banking, e-wallet, atau email
+   utama.
 2. Aktifkan **mode pengembang + USB debugging**
    (Pengaturan > Tentang ponsel > ketuk Nomor versi 7x, lalu
    Pengaturan > Opsi pengembang > Debugging USB).
 3. Install **Shizuku** dari Play Store / GitHub resminya.
-4. Start Shizuku lewat PC (Android 10 tidak bisa wireless debugging mandiri,
-   ulangi tiap habis reboot):
-   - Colok HP ke PC, izinkan debugging.
-   - Di PC: `adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh`
+4. Start Shizuku:
+   - **Android 11+:** bisa langsung dari HP lewat wireless debugging di
+     aplikasi Shizuku, tanpa PC.
+   - **Android 10 ke bawah:** lewat PC, ulangi tiap habis reboot. Colok HP
+     ke PC, izinkan debugging, lalu di PC jalankan
+     `adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh`
      (perintah persisnya juga ditampilkan aplikasi Shizuku di HP).
 5. Install APK musefullcontrolhp (`dist/musefullcontrolhp.apk`):
    `adb install dist/musefullcontrolhp.apk` atau salin file ke HP lalu buka.
@@ -135,10 +147,13 @@ kamu nyatakan ke pengguna.
    `id.ravinda.fullkontrolhp`) harus di-uninstall dulu — package berubah
    menjadi `id.ravinda.musefullcontrolhp`, jadi Android menganggapnya
    aplikasi berbeda dan data lama tidak terbawa.
-6. Di HP, matikan optimasi baterai Samsung untuk **musefullcontrolhp** dan
-   **Shizuku**: Pengaturan > Aplikasi > (aplikasi) > Baterai > Tidak dibatasi.
-   Juga Pengaturan > Perawatan perangkat > Baterai > Batas penggunaan latar
-   belakang: pastikan keduanya tidak masuk daftar tidur.
+6. Matikan optimasi baterai untuk **musefullcontrolhp** dan **Shizuku**
+   agar layanan latarnya tidak dibunuh sistem (nama menunya beda-beda tiap
+   merek; cari pengaturan baterai per aplikasi dan pilih tidak dibatasi).
+   **Catatan khusus Samsung (One UI):** Pengaturan > Aplikasi > (aplikasi) >
+   Baterai > Tidak dibatasi, dan Pengaturan > Perawatan perangkat > Baterai >
+   Batas penggunaan latar belakang: pastikan keduanya tidak masuk daftar
+   tidur. Ini catatan untuk Samsung saja, bukan syarat umum.
 7. Buka musefullcontrolhp, beri izin berurutan dari tombol di aplikasi:
    aksesibilitas, tampil di atas aplikasi lain (dialog konfirmasi),
    notifikasi (opsional), izin Shizuku.
@@ -182,10 +197,11 @@ mode 600) — backup folder itu, jangan pernah commit.
 
 ## Batasan jujur
 
-- Belum teruji di perangkat asli oleh pembuatnya; uji pertama di HP nganggur.
-  Fitur baru 0.2.0 (vision, file/clipboard, intent, pemicu, jadwal, suara,
-  memori, multi-model, resep, dashboard, update) baru terverifikasi build,
-  belum terbukti di Galaxy J6+ asli.
+- Belum teruji di perangkat asli oleh pembuatnya; uji pertama di HP
+  cadangan/nganggur. Fitur baru 0.2.0 (vision, file/clipboard, intent,
+  pemicu, jadwal, suara, memori, multi-model, resep, dashboard, update)
+  baru terverifikasi build, belum terbukti di perangkat asli — termasuk
+  Galaxy J6+ milik pemilik sebagai perangkat uji pertamanya.
 - Pemicu/jadwal hanya jalan bila sesi kontrol aktif dan layar tidak terkunci;
   itu disengaja demi keamanan.
 - Pengenalan suara bergantung layanan perangkat; di sebagian HP butuh internet
@@ -194,8 +210,10 @@ mode 600) — backup folder itu, jangan pernah commit.
   APK ditandatangani keystore yang sama.
 - Model bisa salah membaca layar atau berputar-putar; tanpa batas langkah,
   tugas yang macet akan terus memakai token sampai kamu tekan Stop.
-- Screenshot di Android 10 hanya lewat shell Shizuku aktif.
-- Shizuku harus distart ulang lewat PC tiap reboot di Android 10.
+- Screenshot di Android 10 ke bawah hanya lewat shell Shizuku aktif;
+  Android 11+ bisa lewat aksesibilitas.
+- Shizuku harus distart ulang tiap reboot: Android 10 ke bawah lewat PC,
+  Android 11+ bisa dari HP lewat wireless debugging.
 - Aplikasi yang memblokir aksesibilitas/screenshot tidak bisa dioperasikan.
 
 ## Lisensi
