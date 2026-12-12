@@ -1,0 +1,13 @@
+build/
+dist/
+*.apk
+*.keystore
+*.jks
+*.pass
+keystore.pass
+local.properties
+tools/kotlinc/
+tools/*.zip
+tools/*.aar
+tools/shizuku-api/
+tools/shizuku-provider/
