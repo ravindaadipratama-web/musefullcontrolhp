@@ -8,11 +8,9 @@ Tidak ada relay, tidak ada VPS, tidak ada server perantara. Otaknya di HP,
 tangannya di HP. Data layar hanya dikirim ke endpoint model yang kamu isi sendiri.
 
 Berjalan di **HP Android umum, Android 8.0 ke atas** (minSdk 26) — bukan
-khusus satu merek atau model. Pemiliknya mengembangkan dan menargetkan uji
-pertamanya di **Samsung Galaxy J6+ (Android 10)** sebagai perangkat uji,
-jadi HP lain yang lebih baru justru lebih enak: di Android 11+ screenshot
-bisa lewat aksesibilitas, dan Shizuku bisa distart tanpa PC lewat wireless
-debugging.
+khusus satu merek atau model. HP yang lebih baru justru lebih enak:
+di Android 11+ screenshot bisa lewat aksesibilitas, dan Shizuku bisa
+distart tanpa PC lewat wireless debugging.
 
 **Anjuran keamanan:** pasang di HP cadangan/nganggur, jangan di HP utama
 yang ada m-banking/e-wallet-nya.
@@ -200,8 +198,7 @@ mode 600) — backup folder itu, jangan pernah commit.
 - Belum teruji di perangkat asli oleh pembuatnya; uji pertama di HP
   cadangan/nganggur. Fitur baru 0.2.0 (vision, file/clipboard, intent,
   pemicu, jadwal, suara, memori, multi-model, resep, dashboard, update)
-  baru terverifikasi build, belum terbukti di perangkat asli — termasuk
-  Galaxy J6+ milik pemilik sebagai perangkat uji pertamanya.
+  baru terverifikasi build, belum terbukti di perangkat asli.
 - Pemicu/jadwal hanya jalan bila sesi kontrol aktif dan layar tidak terkunci;
   itu disengaja demi keamanan.
 - Pengenalan suara bergantung layanan perangkat; di sebagian HP butuh internet
