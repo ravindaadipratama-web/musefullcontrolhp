@@ -81,6 +81,7 @@ class NotifService : NotificationListenerService() {
             val command = r.optString("command", "")
                 .replace("{title}", title).replace("{text}", text)
                 .replace("{package}", pkg)
+            Store.audit(this, "pemicu $name jalan tanpa iklan layar penuh (tugas latar, tidak ada yang menonton)")
             Agent.runTask(this, command, source = "pemicu:$name") { line ->
                 Store.audit(this, "pemicu $name: $line")
             }

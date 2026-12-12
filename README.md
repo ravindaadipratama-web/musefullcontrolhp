@@ -39,8 +39,9 @@ Shizuku aktif; Android 11+ lewat aksesibilitas.
 ## Fitur (semua gratis untuk semua pengguna)
 
 Tidak ada tingkatan berbayar dan tidak ada fitur terkunci. Semua fitur di
-bawah terbuka untuk semua; iklan banner di layar utama adalah jalur
-penghasilan pemilik aplikasi.
+bawah terbuka untuk semua; iklan Adsterra (banner di bawah layar utama +
+iklan layar penuh sekali sebelum tugas dari UI) adalah jalur penghasilan
+pemilik aplikasi.
 
 - **Vision beneran** — screenshot sebagai gambar `image_url` ke model.
 - **File & clipboard** — baca/tulis/daftar/unduh/buka dokumen hanya di folder
@@ -84,7 +85,7 @@ penghasilan pemilik aplikasi.
 - Shizuku API: shell opt-in + screenshot Android 10.
 - Internet: ke endpoint model pilihanmu, URL unduhan yang kamu minta,
   GitHub API bila kamu mengisi repo update, dan jaringan iklan Adsterra
-  untuk banner di layar utama (lihat bagian Iklan).
+  untuk banner + iklan layar penuh sebelum tugas (lihat bagian Iklan).
 
 ## Pengaman (selalu aktif)
 
@@ -106,19 +107,28 @@ penghasilan pemilik aplikasi.
 ## Iklan
 
 Aplikasi ini menampilkan **iklan Adsterra untuk semua pengguna** — tidak
-ada tingkatan berbayar dan tidak ada yang bebas iklan. Bentuknya hanya:
+ada tingkatan berbayar dan tidak ada yang bebas iklan. Iklan hanya di
+**dua tempat**:
 
-- **Banner 320x50 di layar utama aplikasi saja**, berlabel "Iklan",
-  dimuat di WebView terisolasi (JavaScript hanya untuk slot itu, tanpa
-  akses file, tanpa bridge ke aplikasi). Banner disembunyikan saat agent
-  bekerja. Klik iklan membuka browser eksternal.
-- **Tombol "Dukung pengembang (iklan)"** di bawah banner, yang membuka
-  Smartlink Adsterra di browser eksternal. Tombol ini iklan, bukan
-  navigasi aplikasi.
+- **Banner kotak 320x50 di bawah layar utama**, tetap di bawah layar
+  walau isi layar di-scroll, berlabel "Iklan" dengan placeholder bila
+  banner belum termuat, dimuat di WebView terisolasi (JavaScript hanya
+  untuk slot itu, tanpa akses file, tanpa bridge ke aplikasi). Banner
+  disembunyikan saat agent bekerja. Klik iklan membuka browser eksternal.
+- **Iklan layar penuh sebelum tugas dari UI.** Setiap kamu menekan
+  Jalankan tugas atau tombol resep, satu iklan layar penuh berlabel
+  "Iklan" tampil dulu dengan hitung mundur 5 detik. Tutup iklannya,
+  tugas yang kamu minta langsung jalan, dan **selama tugas berjalan
+  tidak ada iklan lagi**. Bila iklan gagal dimuat atau HP offline,
+  tombol tutup tetap aktif setelah hitung mundur dan tugas tetap bisa
+  jalan — kamu tidak terkunci iklan. Tugas dari pemicu notifikasi dan
+  jadwal yang jalan di latar **tidak** menampilkan iklan ini (tidak ada
+  yang menonton), dan itu dicatat di log audit.
 
-Tidak ada overlay di atas aplikasi lain dan tidak ada
-popunder/interstitial. Tidak ada data layar, isi tugas, atau log agent
-yang dikirim ke jaringan iklan.
+Tidak ada iklan di tempat lain: tidak ada overlay di atas aplikasi lain dan tidak ada popunder. Iklan
+layar penuh hanya muncul di dalam aplikasi ini sebelum tugas dari UI,
+tidak pernah menutupi tombol STOP darurat. Tidak ada data layar, isi
+tugas, atau log agent yang dikirim ke jaringan iklan.
 
 Soal kategori iklan, jujur saja: **iklan dewasa dimatikan** di dashboard
 Adsterra pemilik, tetapi dashboard **tidak menyediakan filter kategori
@@ -128,8 +138,8 @@ membuat akun pemilik ditutup.
 
 Konfigurasi iklan ada di satu tempat: `AdsConfig` di
 `app/src/main/java/id/ravinda/musefullcontrolhp/Ads.kt`
-(`BANNER_KEY`, `BANNER_SCRIPT_URL`, `SMARTLINK_URL`, dan `ENABLED`
-untuk mematikan total). Tanpa SDK iklan, jadi aplikasi tetap ringan
+(`BANNER_KEY`, `BANNER_SCRIPT_URL`, `SOCIALBAR_SCRIPT_URL`,
+`INTERSTITIAL_ENABLED`, dan `ENABLED` untuk mematikan total). Tanpa SDK iklan, jadi aplikasi tetap ringan
 termasuk di HP lama.
 
 ## Install

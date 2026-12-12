@@ -31,12 +31,13 @@ import kotlin.concurrent.thread
 /**
  * Layar utama agent mandiri: chat perintah, log langkah, tombol Stop,
  * saklar sesi/shell, pengaturan model, allowlist, log audit.
- * UI programatis agar ringan di Galaxy J6+.
+ * UI programatis agar ringan di HP lama.
  */
 class MainActivity : Activity() {
 
     private lateinit var statusView: TextView
     private lateinit var sessionSwitch: Switch
+    private lateinit var sessionStatusView: TextView
     private lateinit var shellSwitch: Switch
     private lateinit var visionSwitch: Switch
     private lateinit var taskInput: EditText
@@ -84,14 +85,16 @@ class MainActivity : Activity() {
         fun dp(v: Int) = (v * density).toInt()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(20))
+            setPadding(dp(14), dp(10), dp(14), dp(14))
         }
         fun title(text: String, size: Float = 19f) = TextView(this).apply {
             this.text = text; textSize = size
-            setPadding(0, dp(16), 0, dp(6))
+            setPadding(0, dp(10), 0, dp(3))
         }
         fun button(text: String, onClick: () -> Unit) = Button(this).apply {
             this.text = text
+            minHeight = dp(44); minimumHeight = dp(44)
+            setPadding(dp(8), dp(4), dp(8), dp(4))
             setOnClickListener { onClick() }
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -99,6 +102,7 @@ class MainActivity : Activity() {
         }
         fun input(hint: String, value: String = "", password: Boolean = false) = EditText(this).apply {
             this.hint = hint
+            minHeight = dp(44); setPadding(dp(8), dp(4), dp(8), dp(4))
             setText(value)
             if (password) inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
@@ -108,18 +112,61 @@ class MainActivity : Activity() {
             text = "Agent mandiri di HP ini: ketik perintah, model AI pilihanmu yang " +
                 "memutuskan langkahnya, aplikasi ini yang mengeksekusi di HP. " +
                 "Data layar hanya dikirim ke endpoint model yang kamu isi sendiri di bawah. " +
-                "Aplikasi ini menampilkan iklan Adsterra di layar utama ini saja " +
-                "(banner berlabel Iklan + tombol pendukung berlabel iklan)."
+                "Aplikasi ini menampilkan iklan Adsterra hanya dua tempat: " +
+                "banner kotak di bawah layar utama ini, dan satu iklan layar " +
+                "penuh sebelum tugas yang kamu jalankan dari sini mulai. " +
+                "Selama tugas berjalan tidak ada iklan lagi."
         })
 
+        root.addView(title("Langkah awal"))
+        root.addView(TextView(this).apply {
+            text = "1. Beri izin (aksesibilitas + tampil di atas aplikasi lain) di bagian Status & izin di bawah.\n" +
+                "2. Isi base URL, API key, dan nama model di bagian Penyedia model.\n" +
+                "3. Tambah aplikasi yang boleh dioperasikan ke allowlist.\n" +
+                "4. Nyalakan Saklar sesi di bawah ini.\n" +
+                "5. Ketik perintah lalu tekan Jalankan tugas. Iklan layar penuh " +
+                "tampil sekali dulu; tutup iklannya, tugas langsung jalan."
+        })
+
+        root.addView(title("Saklar sesi"))
+        sessionSwitch = Switch(this).apply {
+            text = "Saklar sesi — izinkan agent mengontrol HP"
+            textSize = 18f
+            setOnCheckedChangeListener { _, checked ->
+                if (checked) {
+                    Session.start(this@MainActivity)
+                    toast("Sesi aktif. Mati saat layar mati / idle 30 menit.")
+                } else {
+                    Agent.stop()
+                    Session.stop(this@MainActivity, "saklar dimatikan pengguna")
+                }
+                refresh()
+            }
+        }
+        root.addView(sessionSwitch)
+        sessionStatusView = TextView(this).apply { textSize = 15f }
+        root.addView(sessionStatusView)
+        root.addView(TextView(this).apply {
+            text = "Aplikasi keuangan dan layar kunci tidak pernah dioperasikan. " +
+                "Field password/PIN/OTP selalu ditolak. Aksi sensitif minta konfirmasi di HP ini."
+        })
+
+        // Banner iklan tidak di dalam scroll: dipasang tetap di bawah
+        // layar utama saat setContentView di akhir onCreate.
+
+        root.addView(TextView(this).apply {
+            text = "⬇ Geser layar ke bawah untuk perintah, izin, pengaturan model, allowlist, dan lainnya."
+            textSize = 13f
+            setPadding(0, dp(8), 0, 0)
+        })
         root.addView(title("Perintah"))
         taskInput = input("Contoh: buka WhatsApp, cek chat terakhir dari Budi")
         root.addView(taskInput)
         root.addView(button("▶ Jalankan tugas") {
             val task = taskInput.text.toString().trim()
             if (task.isEmpty()) { toast("Ketik perintah dulu"); return@button }
-            if (!Session.checkAlive(this)) { toast("Nyalakan saklar sesi dulu"); return@button }
-            Agent.runTask(this, task) { line -> appendLog(line) }
+            if (!Session.checkAlive(this)) { toast("Nyalakan Saklar sesi dulu (di bagian atas layar utama)"); return@button }
+            runTaskWithAd(task)
         })
         root.addView(button("🎤 Perintah suara") { startVoice() })
         root.addView(TextView(this).apply {
@@ -136,30 +183,10 @@ class MainActivity : Activity() {
         })
         logView = TextView(this).apply { textSize = 13f; setTextIsSelectable(true) }
         logScroll = ScrollView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(-1, dp(300))
+            layoutParams = LinearLayout.LayoutParams(-1, dp(200))
             addView(logView)
         }
         root.addView(logScroll)
-
-        root.addView(title("Sesi kontrol"))
-        sessionSwitch = Switch(this).apply {
-            text = "Izinkan agent mengontrol HP"
-            setOnCheckedChangeListener { _, checked ->
-                if (checked) {
-                    Session.start(this@MainActivity)
-                    toast("Sesi aktif. Mati saat layar mati / idle 30 menit.")
-                } else {
-                    Agent.stop()
-                    Session.stop(this@MainActivity, "saklar dimatikan pengguna")
-                }
-                refresh()
-            }
-        }
-        root.addView(sessionSwitch)
-        root.addView(TextView(this).apply {
-            text = "Aplikasi keuangan dan layar kunci tidak pernah dioperasikan. " +
-                "Field password/PIN/OTP selalu ditolak. Aksi sensitif minta konfirmasi di HP ini."
-        })
 
         root.addView(title("Status & izin"))
         statusView = TextView(this)
@@ -523,12 +550,19 @@ class MainActivity : Activity() {
         auditView = TextView(this).apply { textSize = 11f; setTextIsSelectable(true) }
         root.addView(auditView)
 
-        // Slot iklan: hanya banner di layar utama ini, berlabel jelas.
-        // Disembunyikan saat agent bekerja; tidak ada overlay/popunder.
+        // Layar utama: isi bisa di-scroll, banner iklan kotak tetap di
+        // bawah layar (disembunyikan saat agent bekerja lewat refresh()).
         adBanner = Ads.bannerView(this)
-        adBanner?.let { root.addView(it) }
-
-        setContentView(ScrollView(this).apply { addView(root) })
+        setContentView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(ScrollView(this@MainActivity).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+                )
+                addView(root)
+            })
+            adBanner?.let { addView(it) }
+        })
         refresh()
     }
 
@@ -585,6 +619,29 @@ class MainActivity : Activity() {
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
+    /**
+     * Tugas yang dimulai dari UI (tombol Jalankan / resep): iklan layar
+     * penuh tampil sekali dulu, setelah ditutup tugas langsung jalan dan
+     * tidak ada iklan lagi selama tugas. Tugas pemicu/jadwal di latar tidak
+     * lewat sini (tidak ada yang menonton iklan).
+     */
+    private fun runTaskWithAd(task: String, source: String = "manual") {
+        if (Agent.running) {
+            toast("Agent masih bekerja. Tekan STOP dulu bila mau tugas baru.")
+            return
+        }
+        appendLog("Iklan layar penuh tampil dulu; tugas jalan setelah iklan ditutup.")
+        Ads.showBeforeTask(this) {
+            if (!Session.checkAlive(this)) {
+                toast("Sesi mati. Nyalakan Saklar sesi dulu, tugas tidak jalan.")
+                appendLog("Tugas tidak jalan: sesi mati setelah iklan ditutup.")
+                return@showBeforeTask
+            }
+            Agent.runTask(this, task, source = source) { line -> appendLog(line) }
+            refresh()
+        }
+    }
+
     private fun appendLog(line: String) {
         ui.post {
             logView.append(line + "\n")
@@ -627,6 +684,8 @@ class MainActivity : Activity() {
         }
         adBanner?.visibility = if (Agent.running) android.view.View.GONE else android.view.View.VISIBLE
         sessionSwitch.isChecked = Session.active
+        if (::sessionStatusView.isInitialized) sessionStatusView.text =
+            "Status sesi: " + if (Session.checkAlive(this)) "AKTIF — agent boleh mengontrol HP" else "MATI — nyalakan saklar di atas untuk mulai"
         shellSwitch.isChecked = Store.shellEnabled(this)
         val allow = Store.allowlist(this).sorted()
         allowlistView.text = if (allow.isEmpty())
@@ -645,9 +704,9 @@ class MainActivity : Activity() {
                     text = "▶ $name"
                     setOnClickListener {
                         if (!Session.checkAlive(this@MainActivity)) {
-                            toast("Nyalakan saklar sesi dulu"); return@setOnClickListener
+                            toast("Nyalakan Saklar sesi dulu (di bagian atas layar utama)"); return@setOnClickListener
                         }
-                        Agent.runTask(this@MainActivity, cmd, source = "resep:$name") { line -> appendLog(line) }
+                        runTaskWithAd(cmd, source = "resep:$name")
                     }
                 })
             }

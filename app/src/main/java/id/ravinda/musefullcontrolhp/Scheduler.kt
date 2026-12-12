@@ -127,6 +127,7 @@ class ScheduleReceiver : BroadcastReceiver() {
             Store.audit(context, "jadwal $name dilewati: agent sedang bekerja")
             return
         }
+        Store.audit(context, "jadwal $name jalan tanpa iklan layar penuh (tugas latar, tidak ada yang menonton)")
         Agent.runTask(context, command, source = "jadwal:$name") { line ->
             Store.audit(context, "jadwal $name: $line")
         }
