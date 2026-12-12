@@ -78,6 +78,7 @@ class MainActivity : Activity() {
     private val ui = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        CrashLog.install(this)
         super.onCreate(savedInstanceState)
         val density = resources.displayMetrics.density
         fun dp(v: Int) = (v * density).toInt()
@@ -512,6 +513,13 @@ class MainActivity : Activity() {
         })
 
         root.addView(title("Log audit"))
+        CrashLog.lastCrashSummary(this)?.let { crash ->
+            root.addView(TextView(this).apply {
+                text = "⚠ Crash terakhir tercatat (file crash.log di folder " +
+                    "Android/data/id.ravinda.musefullcontrolhp/files):\n$crash"
+                textSize = 11f; setTextIsSelectable(true)
+            })
+        }
         auditView = TextView(this).apply { textSize = 11f; setTextIsSelectable(true) }
         root.addView(auditView)
 
@@ -585,6 +593,19 @@ class MainActivity : Activity() {
     }
 
     private fun refresh() {
+        // Status (Shizuku, dashboard, prefs) tidak boleh menjatuhkan UI:
+        // Error apa pun ditampilkan sebagai teks, bukan crash.
+        try {
+            refreshInner()
+        } catch (e: Throwable) {
+            try {
+                if (::statusView.isInitialized)
+                    statusView.text = "Status gagal dibaca: ${e.javaClass.simpleName}: ${e.message}"
+            } catch (_: Throwable) {}
+        }
+    }
+
+    private fun refreshInner() {
         if (!::statusView.isInitialized) return
         val overlay = if (Build.VERSION.SDK_INT >= 23) Settings.canDrawOverlays(this) else true
         statusView.text = buildString {

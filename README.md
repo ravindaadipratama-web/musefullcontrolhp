@@ -227,3 +227,17 @@ mode 600) — backup folder itu, jangan pernah commit.
 ## Lisensi
 
 MIT. Lihat `LICENSE`.
+
+
+## Kalau aplikasi berhenti / Play Protect memblokir
+
+- APK dari GitHub Releases (di luar Play Store) yang meminta aksesibilitas
+  wajar dicurigai Play Protect. Di layar peringatan pilih **Detail
+  selengkapnya → Tetap install**. Bila tombol itu tidak ada, matikan
+  sementara pemindaian Play Protect (Play Store → profil → Play Protect →
+  gir), install, lalu nyalakan lagi.
+- Bila aplikasi berhenti saat dibuka, crash terakhir dicatat lokal di
+  `Android/data/id.ravinda.musefullcontrolhp/files/crash.log` dan
+  ditampilkan di bagian Log audit layar utama. Kirim isi file itu ke
+  pengembang agar penyebabnya bisa diperbaiki. Log tidak dikirim otomatis
+  ke mana pun.

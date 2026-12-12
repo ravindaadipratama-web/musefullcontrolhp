@@ -13,20 +13,20 @@ import java.util.concurrent.atomic.AtomicReference
 /** Klien Shizuku: status, izin, dan eksekusi shell lewat UserService. */
 object ShellClient {
 
-    fun binderAlive(): Boolean = try { Shizuku.pingBinder() } catch (_: Exception) { false }
+    fun binderAlive(): Boolean = try { Shizuku.pingBinder() } catch (_: Throwable) { false }
 
     fun permissionGranted(): Boolean = try {
         binderAlive() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-    } catch (_: Exception) { false }
+    } catch (_: Throwable) { false }
 
     fun requestPermission() {
         try {
             if (binderAlive() && !permissionGranted()) Shizuku.requestPermission(1001)
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
         }
     }
 
-    fun uid(): Int = try { Shizuku.getUid() } catch (_: Exception) { -1 }
+    fun uid(): Int = try { Shizuku.getUid() } catch (_: Throwable) { -1 }
 
     /** Jalankan perintah shell; mengembalikan output atau melempar exception berpesan jelas. */
     fun exec(ctx: Context, cmd: String, timeoutSec: Int): String {
@@ -62,7 +62,7 @@ object ShellClient {
             val svc = ref.get() ?: throw IllegalStateException("UserService Shizuku kosong")
             return svc.exec(cmd, timeoutSec)
         } finally {
-            try { Shizuku.unbindUserService(args, conn, true) } catch (_: Exception) {}
+            try { Shizuku.unbindUserService(args, conn, true) } catch (_: Throwable) {}
         }
     }
 }

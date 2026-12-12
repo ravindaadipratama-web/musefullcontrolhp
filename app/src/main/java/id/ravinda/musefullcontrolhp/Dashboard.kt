@@ -92,6 +92,10 @@ class DashboardChartView(ctx: Context) : View(ctx) {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        try { drawChart(canvas) } catch (_: Throwable) {}
+    }
+
+    private fun drawChart(canvas: Canvas) {
         val days = Dashboard.last7Days(context)
         val maxCost = days.maxOfOrNull { it.costUsd } ?: 0.0
         val maxTasks = days.maxOfOrNull { it.tasks } ?: 0

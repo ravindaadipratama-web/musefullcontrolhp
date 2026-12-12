@@ -60,7 +60,12 @@ object Ads {
         val density = ctx.resources.displayMetrics.density
         fun dp(v: Int) = (v * density).toInt()
 
-        val web = WebView(ctx).apply {
+        // WebView bisa melempar Error (bukan Exception) di sebagian perangkat
+        // Android lama bila provider WebView bermasalah/nonaktif. Iklan tidak
+        // boleh menjatuhkan aplikasi: bila WebView gagal dibuat, slot tetap
+        // tampil berlabel tanpa banner.
+        val web: WebView? = try {
+            WebView(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(dp(320), dp(50)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
             }
@@ -103,6 +108,9 @@ object Ads {
                 "UTF-8",
                 null
             )
+            }
+        } catch (_: Throwable) {
+            null
         }
 
         return LinearLayout(ctx).apply {
@@ -120,7 +128,12 @@ object Ads {
                 setTextColor(Color.parseColor("#9A9AA5"))
                 gravity = Gravity.CENTER
             })
-            addView(web)
+            if (web != null) addView(web) else addView(TextView(ctx).apply {
+                text = "(banner tidak bisa dimuat di perangkat ini)"
+                textSize = 11f
+                setTextColor(Color.parseColor("#9A9AA5"))
+                gravity = Gravity.CENTER
+            })
             addView(Button(ctx).apply {
                 text = "Dukung pengembang (iklan)"
                 layoutParams = LinearLayout.LayoutParams(
@@ -165,7 +178,7 @@ object Ads {
                 Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             // Tidak ada browser: abaikan, jangan crash karena iklan.
         }
     }
@@ -175,11 +188,11 @@ object Ads {
         val root = view as? LinearLayout ?: return
         for (i in 0 until root.childCount) {
             val child = root.getChildAt(i)
-            if (child is WebView) {
+            if (child is WebView) try {
                 child.stopLoading()
                 child.loadUrl("about:blank")
                 child.destroy()
-            }
+            } catch (_: Throwable) {}
         }
     }
 }
