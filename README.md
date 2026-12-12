@@ -173,14 +173,21 @@ Untuk HP Android 8.0+ pada umumnya:
    Baterai > Tidak dibatasi, dan Pengaturan > Perawatan perangkat > Baterai >
    Batas penggunaan latar belakang: pastikan keduanya tidak masuk daftar
    tidur. Ini catatan untuk Samsung saja, bukan syarat umum.
-7. Buka musefullcontrolhp, beri izin berurutan dari tombol di aplikasi:
-   aksesibilitas, tampil di atas aplikasi lain (dialog konfirmasi),
-   notifikasi (opsional), izin Shizuku.
-8. Isi **penyedia model**: base URL, API key, nama model. Simpan.
-9. Tambahkan aplikasi yang boleh dioperasikan ke **allowlist**
-   (package name, mis. `com.whatsapp`).
-10. Nyalakan saklar sesi, ketik perintah, tekan **Jalankan tugas**.
-    Tombol **STOP darurat** selalu ada di layar utama.
+7. Buka musefullcontrolhp. Layar utama hanya menampilkan yang penting.
+   Ikuti **Penyiapan sekali jalan** bernomor di aplikasi:
+   1. Aktifkan aksesibilitas.
+   2. Tempel API key OpenRouter, tekan **Simpan API key**.
+      Base URL (`https://openrouter.ai/api/v1`) dan model
+      (`openai/gpt-4o-mini`) sudah terisi otomatis.
+   3. Tekan **Pilih aplikasi yang boleh dikontrol**, centang aplikasinya,
+      tekan Simpan. Tidak perlu mengetik package name.
+   4. Nyalakan saklar sesi.
+8. Ketik perintah, tekan **Jalankan tugas**. Tombol **STOP darurat**
+   selalu ada di layar utama.
+9. Semua pengaturan lain (penyedia/model lain, shell, resep, jadwal,
+   pemicu, memori, dashboard, update, log audit, izin tambahan) ada di
+   **Pengaturan lanjutan** di bagian bawah layar utama, tertutup secara
+   bawaan dan dibuka sekali ketuk.
 
 ## Penyedia model yang didukung
 
@@ -248,6 +255,6 @@ MIT. Lihat `LICENSE`.
   gir), install, lalu nyalakan lagi.
 - Bila aplikasi berhenti saat dibuka, crash terakhir dicatat lokal di
   `Android/data/id.ravinda.musefullcontrolhp/files/crash.log` dan
-  ditampilkan di bagian Log audit layar utama. Kirim isi file itu ke
+  ditampilkan di Log audit dalam Pengaturan lanjutan. Kirim isi file itu ke
   pengembang agar penyebabnya bisa diperbaiki. Log tidak dikirim otomatis
   ke mana pun.

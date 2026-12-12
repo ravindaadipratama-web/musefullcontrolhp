@@ -21,6 +21,8 @@ import javax.crypto.spec.GCMParameterSpec
  */
 object Store {
     private const val PREFS = "mfch"
+    const val DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
+    const val DEFAULT_MODEL = "openai/gpt-4o-mini"
     private const val KEY_ALIAS = "mfch-apikey-wrap"
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -75,13 +77,13 @@ object Store {
 
     // ---------- pengaturan model ----------
     fun baseUrl(ctx: Context): String =
-        (prefs(ctx).getString("baseUrl", "https://api.openai.com/v1") ?: "")
+        (prefs(ctx).getString("baseUrl", DEFAULT_BASE_URL) ?: "")
             .trim().trimEnd('/')
 
     fun setBaseUrl(ctx: Context, url: String) =
         prefs(ctx).edit().putString("baseUrl", url.trim().trimEnd('/')).apply()
 
-    fun model(ctx: Context): String = prefs(ctx).getString("model", "")?.trim() ?: ""
+    fun model(ctx: Context): String = prefs(ctx).getString("model", DEFAULT_MODEL)?.trim()?.ifEmpty { DEFAULT_MODEL } ?: DEFAULT_MODEL
     fun setModel(ctx: Context, m: String) =
         prefs(ctx).edit().putString("model", m.trim()).apply()
 
